@@ -417,7 +417,7 @@ async function renderLeaderGrid() {
         );
 
         const groups = [
-            { title: 'Scharleitende', leaders: schaarLeaders },
+            { title: 'Scharleitung', leaders: schaarLeaders },
             { title: 'Leiter mit Ämtlis', leaders: leadersWithAmtli },
             { title: 'Weitere Leiter*innen', leaders: leaders.filter(leader =>
                 !schaarNames.has(leader.username.toLowerCase()) && !leader.ämtli
