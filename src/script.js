@@ -57,7 +57,23 @@ if (yearElement) {
             });
         });
 
-        navLinks.querySelectorAll('a').forEach(link => {
+        navLinks.querySelectorAll('.nav-submenu a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 560) {
+                    navbar.classList.remove('nav-open');
+                    toggleButton.setAttribute('aria-expanded', 'false');
+                    toggleButton.setAttribute('aria-label', 'Menü öffnen');
+
+                    navLinks.querySelectorAll('.nav-item.is-open').forEach(item => {
+                        item.classList.remove('is-open');
+                        const parentLink = item.querySelector(':scope > .nav-link');
+                        if (parentLink) parentLink.setAttribute('aria-expanded', 'false');
+                    });
+                }
+            });
+        });
+
+        navLinks.querySelectorAll('.nav-item > .nav-link:not([aria-haspopup="true"])').forEach(link => {
             link.addEventListener('click', () => {
                 if (window.innerWidth <= 560) {
                     navbar.classList.remove('nav-open');
