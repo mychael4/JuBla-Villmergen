@@ -33,6 +33,30 @@ if (yearElement) {
 
         navbar.insertBefore(toggleButton, navLinks);
 
+        navLinks.querySelectorAll('.nav-item').forEach(item => {
+            const link = item.querySelector(':scope > .nav-link');
+            const submenu = item.querySelector(':scope > .nav-submenu');
+            if (!link || !submenu) return;
+
+            link.setAttribute('aria-expanded', 'false');
+            link.setAttribute('aria-haspopup', 'true');
+
+            link.addEventListener('click', event => {
+                event.preventDefault();
+
+                navLinks.querySelectorAll('.nav-item.is-open').forEach(openItem => {
+                    if (openItem !== item) {
+                        openItem.classList.remove('is-open');
+                        const openLink = openItem.querySelector(':scope > .nav-link');
+                        if (openLink) openLink.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
+                const isOpen = item.classList.toggle('is-open');
+                link.setAttribute('aria-expanded', String(isOpen));
+            });
+        });
+
         navLinks.querySelectorAll('a').forEach(link => {
             link.addEventListener('click', () => {
                 if (window.innerWidth <= 560) {
@@ -41,6 +65,29 @@ if (yearElement) {
                     toggleButton.setAttribute('aria-label', 'Menü öffnen');
                 }
             });
+        });
+
+        document.addEventListener('click', event => {
+            if (!navbar.contains(event.target)) {
+                navLinks.querySelectorAll('.nav-item.is-open').forEach(item => {
+                    item.classList.remove('is-open');
+                    const link = item.querySelector(':scope > .nav-link');
+                    if (link) link.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                navLinks.querySelectorAll('.nav-item.is-open').forEach(item => {
+                    item.classList.remove('is-open');
+                    const link = item.querySelector(':scope > .nav-link');
+                    if (link) {
+                        link.setAttribute('aria-expanded', 'false');
+                        link.focus();
+                    }
+                });
+            }
         });
     });
 })();

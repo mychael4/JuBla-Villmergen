@@ -216,8 +216,7 @@ a {
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
 }
 
-.nav-item:hover > .nav-submenu,
-.nav-item:focus-within > .nav-submenu {
+.nav-item.is-open > .nav-submenu {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
@@ -888,8 +887,7 @@ h2 {
         box-shadow: 0 12px 24px rgba(11, 94, 215, 0.12);
     }
 
-    .nav-item:hover > .nav-submenu,
-    .nav-item:focus-within > .nav-submenu {
+    .nav-item.is-open > .nav-submenu {
         display: block;
     }
 
@@ -1063,10 +1061,8 @@ h2 {
         box-shadow: none;
     }
 
-    .navbar.nav-open .nav-item:hover > .nav-submenu,
-    .navbar.nav-open .nav-item:focus-within > .nav-submenu,
-    .nav-item:hover > .nav-submenu,
-    .nav-item:focus-within > .nav-submenu {
+    .navbar.nav-open .nav-item.is-open > .nav-submenu,
+    .nav-item.is-open > .nav-submenu {
         display: block;
     }
 
