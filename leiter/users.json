@@ -4,160 +4,183 @@
     "telephone": "+41 77 529 29 61",
     "picture": "pictures/Michael.jpg",
     "email": "michael.hefali@gmail.com",
-    "role": "Leiter"
+    "role": "Leiter",
+    "ämtli": "Webseite"
   },
   {
     "username": "Fabrice Schwegler",
     "telephone": "",
     "picture": "pictures/Fabrice.jpg",
     "email": "",
-    "role": "Leiter"
+    "role": "Leiter",
+    "ämtli": ""
   },
   {
     "username": "Leonora Hasani",
     "telephone": "",
     "picture": "pictures/Leonora.jpg",
     "email": "",
-    "role": "Schaar-Leiterin"
+    "role": "Schaar-Leiterin",
+    "ämtli": ""
   },
   {
-    "username": "Fabio",
+    "username": "Fabio Kalt",
     "telephone": "",
     "picture": "pictures/Fabio.jpg",
     "email": "",
-    "role": "Schaar-Leiter"
+    "role": "Schaar-Leiter",
+    "ämtli": ""
   },
   {
     "username": "Levin Odin",
     "telephone": "+41 76 527 76 60",
     "picture": "pictures/Levin.jpg",
     "email": "",
-    "role": "Leiter"
+    "role": "Leiter",
+    "ämtli": ""
   },
   {
-    "username": "Martin",
+    "username": "Martin Häfeli",
     "telephone": "",
     "picture": "pictures/Martin.jpg",
     "email": "",
-    "role": "Leiter"
+    "role": "Leiter",
+    "ämtli": "Mat. Chef"
   },
   {
     "username": "Max Oeschger",
     "telephone": "+41 076 469 69 79",
     "picture": "pictures/Max.jpg",
     "email": "maxoeschger@bluewin.ch",
-    "role": "Leiter"
+    "role": "Leiter",
+    "ämtli": ""
   },
   {
     "username": "Melanie Häfeli",
     "telephone": "+41 76 799 06 19",
     "picture": "pictures/Melanie.jpg",
     "email": "melanie.lynn@bluewin.ch",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": "Lagerleiterin"
   },
   {
-    "username": "Samuel",
+    "username": "Samuel Häfeli",
     "telephone": "",
     "picture": "pictures/Samuel.jpg",
     "email": "",
-    "role": "Leiter"
+    "role": "Leiter",
+    "ämtli": "Mat. Chef"
   },
   {
-    "username": "Alicija",
+    "username": "Alicija Schwegler",
     "telephone": "",
     "picture": "pictures/Alicija.jpg",
     "email": "",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": ""
   },
   {
     "username": "Aline Lang",
     "telephone": "+41 76 527 24 02",
     "picture": "pictures/Aline.jpg",
     "email": "alinemagdalena.lang@gmail.com",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": "Kassierin"
   },
   {
     "username": "Alya Hofer",
     "telephone": "+41 78 213 15 02",
     "picture": "pictures/Alya.jpg",
     "email": "alya.hofer@hispeed.ch",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": ""
   },
   {
     "username": "Colin Rohs",
     "telephone": "+41 76 673 85 21",
     "picture": "pictures/Colin.jpg",
     "email": "colin.rohs@gmail.com",
-    "role": "Leitperson"
+    "role": "Leitperson",
+    "ämtli": ""
   },
   {
-    "username": "David",
+    "username": "David Scaturro",
     "telephone": "",
     "picture": "pictures/David.jpg",
     "email": "",
-    "role": "Leiter"
+    "role": "Leiter",
+    "ämtli": ""
   },
   {
     "username": "Elena Meyer",
     "telephone": "",
     "picture": "pictures/Elena.jpg",
     "email": "elemey10@outlook.com",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": ""
   },
   {
     "username": "Giulia Kalt",
     "telephone": "+41 77 506 37 37",
     "picture": "pictures/Giulia.jpg",
     "email": "giulia.kalt07@gmail.com",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": "Sozial Media"
   },
   {
-    "username": "Jasmin",
+    "username": "Jasmin Keller",
     "telephone": "",
     "picture": "pictures/Jasmin.jpg",
     "email": "",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": ""
   },
   {
     "username": "Lara Hilfiker",
-    "telephone":"+41 78 312 66 33",
+    "telephone": "+41 78 312 66 33",
     "picture": "pictures/Lara.jpg",
     "email": "hilfiker.lara@outlook.com",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": ""
   },
   {
-    "username": "Lia",
+    "username": "Lia Wyser",
     "telephone": "",
     "picture": "pictures/Lia.jpg",
     "email": "",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": ""
   },
   {
-    "username": "Lisa",
+    "username": "Lisa Wasmer",
     "telephone": "",
     "picture": "pictures/Lisa.jpg",
     "email": "",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": ""
   },
   {
-    "username": "Marcel",
+    "username": "Marcel Häfliger",
     "telephone": "",
     "picture": "pictures/Marcel.jpg",
     "email": "",
-    "role": "Leiter"
+    "role": "Leiter",
+    "ämtli": ""
   },
   {
-    "username": "Marina",
+    "username": "Marina Näf",
     "telephone": "",
     "picture": "pictures/Marina.jpg",
     "email": "",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": ""
   },
   {
     "username": "Nina Sanchis",
     "telephone": "",
     "picture": "pictures/Nina.jpg",
     "email": "sanchisnina@gmail.com",
-    "role": "Leiterin"
+    "role": "Leiterin",
+    "ämtli": "Sozial Media"
   }
 ]

@@ -64,7 +64,8 @@ function normalizeLeader(data) {
         email: data.email ? String(data.email).trim() : '',
         telephone: data.telephone ? String(data.telephone).trim() : '',
         picture: data.picture ? String(data.picture).trim() : '',
-        role: data.role ? String(data.role).trim() : 'Leiterin / Leiter'
+        role: data.role ? String(data.role).trim() : 'Leiterin / Leiter',
+        ämtli: data.ämtli ? String(data.ämtli).trim() : ''
     };
 }
 
@@ -138,6 +139,7 @@ function showLeaderModal(leader) {
                     <div>
                         <h4 class="leader-modal-name"></h4>
                         <p class="leader-role leader-modal-role"></p>
+                        <p class="leader-ämtli leader-modal-ämtli"></p>
                     </div>
                 </div>
                 <div class="leader-modal-body">
@@ -166,6 +168,9 @@ function showLeaderModal(leader) {
 
     overlay.querySelector('.leader-modal-name').textContent = leader.username;
     overlay.querySelector('.leader-modal-role').textContent = leader.role || '';
+    const modalAmtli = overlay.querySelector('.leader-modal-ämtli');
+    modalAmtli.textContent = leader.ämtli ? 'Ämtli: ' + leader.ämtli : '';
+    modalAmtli.hidden = !leader.ämtli;
 
     const avatar = overlay.querySelector('.leader-modal-avatar');
     const meta = overlay.querySelector('.leader-modal-meta');
@@ -231,11 +236,20 @@ function createLeaderCard(leader) {
     role.className = 'leader-role';
     role.textContent = leader.role || 'Leiterin / Leiter';
 
+    content.append(name, role);
+
+    if (leader.ämtli) {
+        const amtli = document.createElement('p');
+        amtli.className = 'leader-ämtli';
+        amtli.textContent = 'Ämtli: ' + leader.ämtli;
+        content.appendChild(amtli);
+    }
+
     const hint = document.createElement('p');
     hint.className = 'leader-toggle-hint';
     hint.textContent = 'Kontakt anzeigen';
 
-    content.append(name, role, hint);
+    content.appendChild(hint);
     summary.append(avatar, content);
 
     summary.addEventListener('click', () => showLeaderModal(leader));
@@ -349,9 +363,18 @@ async function renderLeaderGrid() {
             return;
         }
 
+        const schaarLeaders = leaders.filter(isSchaarLeader);
+        const schaarNames = new Set(schaarLeaders.map(leader => leader.username.toLowerCase()));
+        const leadersWithAmtli = leaders.filter(leader =>
+            !schaarNames.has(leader.username.toLowerCase()) && leader.ämtli
+        );
+
         const groups = [
-            { title: 'Schaarleiter', leaders: leaders.filter(isSchaarLeader) },
-            { title: 'Weitere Leiter', leaders: leaders.filter(leader => !isSchaarLeader(leader)) }
+            { title: 'Scharleitende', leaders: schaarLeaders },
+            { title: 'Leiter mit Ämtlis', leaders: leadersWithAmtli },
+            { title: 'Weitere Leiter*innen', leaders: leaders.filter(leader =>
+                !schaarNames.has(leader.username.toLowerCase()) && !leader.ämtli
+            ) }
         ];
 
         groups.forEach(group => {
