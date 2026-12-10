@@ -218,5 +218,38 @@ async function initAdminUserManagement() {
         .subscribe();
 }
 
-initDashboardLogout();
-initAdminUserManagement();
+async function initDashboardAccessGuard() {
+    try {
+        const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+
+        if (sessionError || !session) {
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        const { data: profile, error: profileError } = await supabaseClient
+            .from('profiles')
+            .select('status')
+            .eq('id', session.user.id)
+            .single();
+
+        if (profileError || !profile || profile.status !== 'approved') {
+            await supabaseClient.auth.signOut();
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        return true;
+    } catch {
+        window.location.href = 'login.html';
+        return false;
+    }
+}
+
+(async function initDashboard() {
+    const hasAccess = await initDashboardAccessGuard();
+    if (!hasAccess) return;
+
+    initDashboardLogout();
+    initAdminUserManagement();
+})();

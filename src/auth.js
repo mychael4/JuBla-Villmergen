@@ -131,11 +131,4 @@ registerForm.addEventListener('submit', async (event) => {
     toggleButton.textContent = 'Noch kein Konto? Registrieren';
 });
 
-// Bereits angemeldete Benutzer direkt weiterleiten
-(async function checkExistingSession() {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-
-    if (session) {
-        window.location.href = 'dashboard.html';
-    }
-})();
+// Keine automatische Weiterleitung: Die Login-Seite soll immer das Passwort abfragen.
