@@ -1,4 +1,3 @@
-
 name: Deploy GitHub Pages
 
 on:
@@ -24,27 +23,34 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout with Git LFS
         uses: actions/checkout@v4
         with:
           lfs: true
+          fetch-depth: 0
+
+      - name: Download Git LFS media
+        run: |
+          git lfs pull --include="Bilder/**"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Prepare website
         run: |
-          mkdir public
+          mkdir -p public
 
           rsync -a \
             --exclude='.git/' \
+            --exclude='.git*' \
             --exclude='.github/' \
             --exclude='node_modules/' \
+            --exclude='public/' \
             ./ public/
 
           cat > public/index.html <<'EOF'
           <!DOCTYPE html>
-          <html>
+          <html lang="de">
           <head>
             <meta charset="UTF-8">
             <meta http-equiv="refresh" content="0; url=./src/index.html">
@@ -60,42 +66,81 @@ jobs:
 
           python3 <<'PY'
           import json
-          import os
           from pathlib import Path
           from urllib.parse import quote
 
           root = Path('public')
           media_root = root / 'Bilder'
-          allowed = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp4', '.webm', '.mov', '.m4v'}
-          videos = {'.mp4', '.webm', '.mov', '.m4v'}
+          image_extensions = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
+          video_extensions = {'.mp4', '.webm', '.mov', '.m4v'}
+          allowed_extensions = image_extensions | video_extensions
           media = []
 
           if media_root.is_dir():
-              for path in sorted(media_root.rglob('*')):
-                  if not path.is_file() or path.suffix.lower() not in allowed:
+              for path in sorted(media_root.rglob('*'), key=lambda item: str(item).lower()):
+                  extension = path.suffix.lower()
+                  if not path.is_file() or extension not in allowed_extensions:
                       continue
 
                   relative = path.relative_to(root)
-                  parts = relative.parts
+                  relative_parts = relative.parts
                   section = 'Weitere Lagerbilder'
-                  if len(parts) > 2:
-                      section = parts[1].replace('_', ' ').replace('-', ' ').strip()
 
-                  encoded = '/'.join(quote(part) for part in parts)
+                  if len(relative_parts) >= 3:
+                      section = relative_parts[1].replace('_', ' ').replace('-', ' ').strip()
+
+                  encoded_url = '/' + '/'.join(quote(part, safe='') for part in relative_parts)
                   title = path.stem.replace('_', ' ').replace('-', ' ')
+
                   media.append({
                       'id': f"folder-{relative.as_posix()}",
                       'title': ' '.join(title.split()),
                       'section': section,
                       'filename': path.name,
                       'uploader': 'JuBla Villmergen',
-                      'media_type': 'video' if path.suffix.lower() in videos else 'image',
+                      'media_type': 'video' if extension in video_extensions else 'image',
                       'uploaded_at': int(path.stat().st_mtime * 1000),
-                      'media_url': f'../{encoded}'
+                      'media_url': encoded_url,
+                      'mime_type': {
+                          '.jpg': 'image/jpeg',
+                          '.jpeg': 'image/jpeg',
+                          '.png': 'image/png',
+                          '.webp': 'image/webp',
+                          '.gif': 'image/gif',
+                          '.mp4': 'video/mp4',
+                          '.webm': 'video/webm',
+                          '.mov': 'video/quicktime',
+                          '.m4v': 'video/mp4'
+                      }[extension]
                   })
 
           media.sort(key=lambda item: item['uploaded_at'], reverse=True)
-          (root / 'lager-media.json').write_text(json.dumps(media, ensure_ascii=False), encoding='utf-8')
+          (root / 'lager-media.json').write_text(
+              json.dumps(media, ensure_ascii=False, indent=2),
+              encoding='utf-8'
+          )
+
+          print(f'Prepared {len(media)} image/video files for GitHub Pages')
+          PY
+
+      - name: Verify media files
+        run: |
+          test -f public/lager-media.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path('public/lager-media.json').read_text(encoding='utf-8'))
+          missing = []
+          for item in manifest:
+              relative = item['media_url'].lstrip('/')
+              if not (Path('public') / relative).is_file():
+                  missing.append(relative)
+
+          if missing:
+              raise SystemExit('Missing media files: ' + ', '.join(missing))
+
+          print(f'Verified {len(manifest)} media entries')
           PY
 
       - name: Upload website
