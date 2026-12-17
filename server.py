@@ -11,11 +11,13 @@ ROOT_DIR = Path(__file__).resolve().parent
 SRC_DIR = ROOT_DIR / 'src'
 LOGINS_DIR = ROOT_DIR / 'logins'
 PICTURES_DIR = ROOT_DIR / 'pictures'
+LAGER_MEDIA_DIR = ROOT_DIR / 'Bilder'
 EVENTS_FILE = SRC_DIR / 'events.json'
 USERS_FILE = LOGINS_DIR / 'users.json'
 
 LOGINS_DIR.mkdir(exist_ok=True)
 PICTURES_DIR.mkdir(exist_ok=True)
+LAGER_MEDIA_DIR.mkdir(exist_ok=True)
 
 
 def is_past_event_date(date_string):
@@ -135,6 +137,55 @@ def get_leader_picture_path(username, picture_data):
         return ''
 
 
+def format_media_title(file_name):
+    title = Path(file_name).stem
+    title = title.replace('_', ' ').replace('-', ' ')
+    return ' '.join(title.split())
+
+
+def list_lager_media(directory, relative_directory=Path('.')):
+    allowed_extensions = {
+        '.jpg', '.jpeg', '.png', '.webp', '.gif',
+        '.mp4', '.webm', '.mov', '.m4v'
+    }
+    media = []
+
+    if not directory.is_dir():
+        return media
+
+    for entry in directory.iterdir():
+        if entry.name.startswith('.'):
+            continue
+
+        relative_path = relative_directory / entry.name
+        if entry.is_dir():
+            media.extend(list_lager_media(entry, relative_path))
+            continue
+
+        extension = entry.suffix.lower()
+        if extension not in allowed_extensions:
+            continue
+
+        parts = list(relative_path.parts)
+        section = 'Weitere Lagerbilder'
+        if len(parts) > 1:
+            section = parts[0].replace('_', ' ').replace('-', ' ').strip()
+
+        encoded_path = '/'.join(__import__('urllib.parse', fromlist=['quote']).quote(part) for part in parts)
+        media.append({
+            'id': f'folder-{relative_path.as_posix()}',
+            'title': format_media_title(entry.name),
+            'section': section,
+            'filename': entry.name,
+            'uploader': 'JuBla Villmergen',
+            'media_type': 'video' if extension in {'.mp4', '.webm', '.mov', '.m4v'} else 'image',
+            'uploaded_at': datetime.fromtimestamp(entry.stat().st_mtime).isoformat(),
+            'media_url': f'/Bilder/{encoded_path}'
+        })
+
+    return media
+
+
 def is_within_directory(base_dir, target_path):
     try:
         base = Path(base_dir).resolve()
@@ -166,7 +217,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         try:
-            content = path.read_bytes()
+            file_size = path.stat().st_size
         except OSError:
             self.send_json(404, {'error': 'Not found'})
             return
@@ -180,15 +231,65 @@ class Handler(BaseHTTPRequestHandler):
             '.jpg': 'image/jpeg',
             '.jpeg': 'image/jpeg',
             '.gif': 'image/gif',
+            '.webp': 'image/webp',
+            '.mp4': 'video/mp4',
+            '.webm': 'video/webm',
+            '.mov': 'video/quicktime',
+            '.m4v': 'video/mp4',
             '.svg': 'image/svg+xml',
         }
         mime = mime_types.get(path.suffix.lower(), 'application/octet-stream')
 
-        self.send_response(200)
+        range_header = self.headers.get('Range')
+        start = 0
+        end = file_size - 1
+        status = 200
+
+        if range_header and range_header.startswith('bytes='):
+            try:
+                range_value = range_header[6:].split(',', 1)[0].strip()
+                range_start, range_end = range_value.split('-', 1)
+
+                if range_start:
+                    start = int(range_start)
+                    if range_end:
+                        end = min(int(range_end), file_size - 1)
+                elif range_end:
+                    suffix_length = int(range_end)
+                    start = max(file_size - suffix_length, 0)
+
+                if start < 0 or start >= file_size or end < start:
+                    raise ValueError
+
+                status = 206
+            except (TypeError, ValueError):
+                self.send_response(416)
+                self.send_header('Content-Range', f'bytes */{file_size}')
+                self.send_header('Accept-Ranges', 'bytes')
+                self.end_headers()
+                return
+
+        length = end - start + 1
+        self.send_response(status)
         self.send_header('Content-Type', mime)
-        self.send_header('Content-Length', str(len(content)))
+        self.send_header('Content-Length', str(length))
+        self.send_header('Accept-Ranges', 'bytes')
+        if status == 206:
+            self.send_header('Content-Range', f'bytes {start}-{end}/{file_size}')
         self.end_headers()
-        self.wfile.write(content)
+
+        try:
+            with path.open('rb') as handle:
+                handle.seek(start)
+                remaining = length
+                while remaining:
+                    chunk = handle.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            return
 
     def parse_json_body(self):
         length = int(self.headers.get('Content-Length', '0'))
@@ -230,6 +331,16 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, read_events())
             return
 
+        if path == '/lager-media':
+            media = list_lager_media(LAGER_MEDIA_DIR)
+            media.sort(key=lambda item: item['uploaded_at'], reverse=True)
+            if method == 'HEAD':
+                self.send_response(200)
+                self.end_headers()
+                return
+            self.send_json(200, media)
+            return
+
         if path in ('/', '/index.html'):
             if method == 'HEAD':
                 self.send_response(200)
@@ -241,7 +352,7 @@ class Handler(BaseHTTPRequestHandler):
         resolved = self.resolve_static_path(path)
         if resolved and resolved.is_file():
             if method == 'HEAD':
-                content = resolved.read_bytes()
+                file_size = resolved.stat().st_size
                 mime = {
                     '.html': 'text/html; charset=utf-8',
                     '.css': 'text/css; charset=utf-8',
@@ -251,11 +362,17 @@ class Handler(BaseHTTPRequestHandler):
                     '.jpg': 'image/jpeg',
                     '.jpeg': 'image/jpeg',
                     '.gif': 'image/gif',
+                    '.webp': 'image/webp',
+                    '.mp4': 'video/mp4',
+                    '.webm': 'video/webm',
+                    '.mov': 'video/quicktime',
+                    '.m4v': 'video/mp4',
                     '.svg': 'image/svg+xml',
                 }.get(resolved.suffix.lower(), 'application/octet-stream')
                 self.send_response(200)
                 self.send_header('Content-Type', mime)
-                self.send_header('Content-Length', str(len(content)))
+                self.send_header('Content-Length', str(file_size))
+                self.send_header('Accept-Ranges', 'bytes')
                 self.end_headers()
                 return
             self.serve_file(resolved)

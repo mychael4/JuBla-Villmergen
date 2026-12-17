@@ -122,9 +122,9 @@
                 <small>Alle gespeicherten Anlässe</small>
             </article>
             <article class="stat-card">
-                <span class="stat-label">Lagerbilder</span>
+                <span class="stat-label">Lagermedien</span>
                 <strong id="lager-count">0</strong>
-                <small>Online gespeicherte Bilder</small>
+                <small>Online gespeicherte Bilder & Videos</small>
             </article>
         </section>
 
@@ -160,7 +160,7 @@
                 <div class="panel-header">
                     <div>
                         <p class="panel-kicker">Material</p>
-                        <h2 id="lager-upload-title">Lagerbilder verwalten</h2>
+                        <h2 id="lager-upload-title">Lagerbilder & Videos verwalten</h2>
                     </div>
                 </div>
 
@@ -184,14 +184,14 @@
                     </div>
 
                     <div class="field-group">
-                        <label for="lager-file">Bild auswählen</label>
-                        <input id="lager-file" name="file" type="file" accept="image/*" required />
+                        <label for="lager-file">Bild oder Video auswählen</label>
+                        <input id="lager-file" name="file" type="file" accept="image/*,video/*" required />
                     </div>
 
-                    <button type="submit" class="primary-btn lager-upload-button">Bild hochladen</button>
+                    <button type="submit" class="primary-btn lager-upload-button">Hochladen</button>
                     <button id="lager-migrate-local" class="secondary-action hidden" type="button"></button>
                 </form>
-                <p class="lager-upload-hint">Bilder und Rubriken werden für alle Website-Besucher veröffentlicht.</p>
+                <p class="lager-upload-hint">Bilder, Videos und Rubriken werden für alle Website-Besucher veröffentlicht. Maximale Dateigrösse: 500 MB.</p>
                 <p id="lager-upload-status" class="status-message" aria-live="polite"></p>
             </aside>
         </section>

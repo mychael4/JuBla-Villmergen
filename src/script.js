@@ -344,24 +344,49 @@ function getLagerUploads() {
 }
 
 async function loadLagerUploads() {
-    const { data, error } = await supabaseClient
-        .from('lager_uploads')
-        .select('id, title, section, filename, storage_path, uploader, uploaded_at')
-        .order('uploaded_at', { ascending: false });
+    let uploadedMedia = [];
 
-    if (error) throw error;
+    try {
+        const { data, error } = await supabaseClient
+            .from('lager_uploads')
+            .select('id, title, section, filename, storage_path, uploader, uploaded_at, media_type')
+            .order('uploaded_at', { ascending: false });
 
-    const bucket = supabaseClient.storage.from('lagerbilder');
-    return (data || []).map(item => ({
+        if (error) throw error;
+
+        const bucket = supabaseClient.storage.from('lagerbilder');
+        uploadedMedia = (data || []).map(item => ({
+            ...item,
+            dataUrl: bucket.getPublicUrl(item.storage_path).data.publicUrl,
+            downloadUrl: bucket.getPublicUrl(item.storage_path, { download: item.filename || true }).data.publicUrl,
+            uploadedAt: new Date(item.uploaded_at).getTime()
+        }));
+    } catch (error) {
+        console.warn('Supabase-Lagermedien sind nicht verfügbar:', error.message);
+    }
+
+    let folderMedia = [];
+    try {
+        const response = await fetch('/lager-media');
+        if (response.ok) folderMedia = await response.json();
+    } catch (error) {
+        console.warn('Lokaler Bilderordner ist nicht erreichbar:', error.message);
+    }
+
+    folderMedia = (folderMedia || []).map(item => ({
         ...item,
-        dataUrl: bucket.getPublicUrl(item.storage_path).data.publicUrl,
-        downloadUrl: bucket.getPublicUrl(item.storage_path, { download: item.filename || true }).data.publicUrl,
+        dataUrl: item.media_url,
+        downloadUrl: item.media_url,
         uploadedAt: new Date(item.uploaded_at).getTime()
     }));
+
+    const knownIds = new Set(uploadedMedia.map(item => item.id));
+    const combined = [...folderMedia.filter(item => !knownIds.has(item.id)), ...uploadedMedia];
+    return combined.sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
 }
 
 function dataUrlToBlob(dataUrl) {
-    const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    const match = dataUrl.match(/^data:((?:image|video)\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
     if (!match) throw new Error('Ein gespeichertes Bild hat ein ungültiges Format.');
 
     const binary = atob(match[2]);
@@ -373,7 +398,7 @@ function dataUrlToBlob(dataUrl) {
     return new Blob([bytes], { type: match[1] });
 }
 
-async function storeLagerImage({ file, title, section, filename, uploader, userId, legacyId }) {
+async function storeLagerMedia({ file, title, section, filename, uploader, userId, legacyId, mediaType }) {
     const randomId = window.crypto && window.crypto.randomUUID
         ? window.crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -393,7 +418,8 @@ async function storeLagerImage({ file, title, section, filename, uploader, userI
         section,
         filename,
         storage_path: storagePath,
-        uploader
+        uploader,
+        media_type: mediaType || (file.type.startsWith('video/') ? 'video' : 'image')
     };
     if (legacyId) uploadRecord.legacy_id = legacyId;
 
@@ -435,10 +461,19 @@ function renderLagerGallery(container, items, emptyMessage) {
         const card = document.createElement('div');
         card.className = 'homepage-lager-card';
 
-        const image = document.createElement('img');
-        image.src = item.dataUrl;
-        image.alt = item.title || item.filename || 'Lagerbild';
-        image.className = 'homepage-lager-image';
+        let preview;
+        if (item.media_type === 'video') {
+            preview = document.createElement('video');
+            preview.src = item.dataUrl;
+            preview.controls = true;
+            preview.preload = 'metadata';
+            preview.className = 'homepage-lager-image homepage-lager-video';
+        } else {
+            preview = document.createElement('img');
+            preview.src = item.dataUrl;
+            preview.alt = item.title || item.filename || 'Lagerbild';
+            preview.className = 'homepage-lager-image';
+        }
 
         const body = document.createElement('div');
         body.className = 'homepage-lager-body';
@@ -460,7 +495,7 @@ function renderLagerGallery(container, items, emptyMessage) {
         downloadLink.className = 'homepage-lager-download';
 
         body.append(section, title, meta, downloadLink);
-        card.append(image, body);
+        card.append(preview, body);
         container.appendChild(card);
     });
 }
@@ -478,6 +513,60 @@ async function renderHomepageLagerGallery() {
     }
 }
 
+function showLagerMediaModal(item) {
+    let overlay = document.getElementById('lager-media-modal');
+
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'lager-media-modal';
+        overlay.className = 'lager-media-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Medienansicht');
+        overlay.innerHTML = `
+            <button class="lager-media-close" type="button" aria-label="Fenster schliessen">×</button>
+            <div class="lager-media-modal-content"></div>
+            <p class="lager-media-caption"></p>
+        `;
+        document.body.appendChild(overlay);
+
+        const close = () => {
+            overlay.querySelectorAll('video').forEach(video => video.pause());
+            overlay.classList.remove('is-open');
+            document.body.classList.remove('lager-modal-open');
+        };
+        overlay.querySelector('.lager-media-close').addEventListener('click', close);
+        overlay.addEventListener('click', event => {
+            if (event.target === overlay) close();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') close();
+        });
+    }
+
+    const content = overlay.querySelector('.lager-media-modal-content');
+    content.innerHTML = '';
+
+    let media;
+    if (item.media_type === 'video') {
+        media = document.createElement('video');
+        media.src = item.dataUrl;
+        media.controls = true;
+        media.autoplay = false;
+        media.className = 'lager-media-modal-video';
+    } else {
+        media = document.createElement('img');
+        media.src = item.dataUrl;
+        media.alt = item.title || item.filename || 'Lagerbild';
+        media.className = 'lager-media-modal-image';
+    }
+
+    content.appendChild(media);
+    overlay.querySelector('.lager-media-caption').textContent = item.title || item.filename || 'Lagermedium';
+    document.body.classList.add('lager-modal-open');
+    overlay.classList.add('is-open');
+}
+
 async function renderLagerPage() {
     const gallery = document.getElementById('lager-gallery');
     const status = document.getElementById('lager-page-status');
@@ -490,7 +579,7 @@ async function renderLagerPage() {
         if (!items.length) {
             const empty = document.createElement('p');
             empty.className = 'lager-empty';
-            empty.textContent = 'Noch keine Lagerbilder vorhanden.';
+            empty.textContent = 'Noch keine Lagerbilder oder Videos vorhanden.';
             gallery.appendChild(empty);
             return;
         }
@@ -514,7 +603,7 @@ async function renderLagerPage() {
 
             const count = document.createElement('span');
             count.className = 'lager-section-count';
-            count.textContent = `${sectionItems.length} ${sectionItems.length === 1 ? 'Bild' : 'Bilder'}`;
+            count.textContent = `${sectionItems.length} ${sectionItems.length === 1 ? 'Medium' : 'Medien'}`;
             heading.append(title, count);
 
             const grid = document.createElement('div');
@@ -524,19 +613,35 @@ async function renderLagerPage() {
                 const card = document.createElement('article');
                 card.className = 'lager-photo-card';
 
-                const imageLink = document.createElement('a');
-                imageLink.className = 'lager-photo-link';
-                imageLink.href = item.dataUrl;
-                imageLink.target = '_blank';
-                imageLink.rel = 'noopener';
-                imageLink.setAttribute('aria-label', `Bild öffnen: ${item.title || item.filename || 'Lagerbild'}`);
+                const mediaWrap = document.createElement('div');
+                mediaWrap.className = 'lager-photo-link';
+                mediaWrap.setAttribute('role', 'button');
+                mediaWrap.setAttribute('tabindex', '0');
+                mediaWrap.setAttribute('aria-label', `${item.media_type === 'video' ? 'Video' : 'Bild'} vergrössern: ${item.title || item.filename || 'Lagermedium'}`);
 
-                const image = document.createElement('img');
-                image.src = item.dataUrl;
-                image.alt = item.title || item.filename || 'Lagerbild';
-                image.loading = 'lazy';
-                image.className = 'lager-photo';
-                imageLink.appendChild(image);
+                let media;
+                if (item.media_type === 'video') {
+                    media = document.createElement('video');
+                    media.src = item.dataUrl;
+                    media.controls = true;
+                    media.preload = 'metadata';
+                    media.className = 'lager-photo lager-video';
+                } else {
+                    media = document.createElement('img');
+                    media.src = item.dataUrl;
+                    media.alt = item.title || item.filename || 'Lagerbild';
+                    media.loading = 'lazy';
+                    media.className = 'lager-photo';
+                }
+
+                mediaWrap.appendChild(media);
+                mediaWrap.addEventListener('click', () => showLagerMediaModal(item));
+                mediaWrap.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        showLagerMediaModal(item);
+                    }
+                });
 
                 const details = document.createElement('div');
                 details.className = 'lager-photo-details';
@@ -552,10 +657,10 @@ async function renderLagerPage() {
                 download.href = item.downloadUrl || item.dataUrl;
                 download.download = item.filename || 'lagerbild';
                 download.className = 'lager-download';
-                download.textContent = 'Bild herunterladen';
+                download.textContent = item.media_type === 'video' ? 'Video herunterladen' : 'Bild herunterladen';
 
                 details.append(caption, uploader, download);
-                card.append(imageLink, details);
+                card.append(mediaWrap, details);
                 grid.appendChild(card);
             });
 
@@ -937,13 +1042,18 @@ renderLeaderGrid();
             return;
         }
 
-        if (!file.type.startsWith('image/')) {
-            setStatus('Bitte nur Bilddateien hochladen.', 'error', statusEl);
+        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+            setStatus('Bitte nur Bild- oder Videodateien hochladen.', 'error', statusEl);
+            return;
+        }
+
+        if (file.size > 500 * 1024 * 1024) {
+            setStatus('Die Datei ist zu gross. Bitte maximal 500 MB hochladen.', 'error', statusEl);
             return;
         }
 
         try {
-            setStatus('Bild wird hochgeladen...', '', statusEl);
+            setStatus('Datei wird hochgeladen...', '', statusEl);
             const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
             if (userError || !user) throw userError || new Error('Du bist nicht angemeldet.');
 
@@ -952,13 +1062,14 @@ renderLeaderGrid();
                 item.section.toLocaleLowerCase('de-CH') === requestedSection.toLocaleLowerCase('de-CH')
             );
             const section = matchingSection ? matchingSection.section : requestedSection;
-            await storeLagerImage({
+            await storeLagerMedia({
                 file,
                 title: title || file.name,
                 section,
                 filename: file.name,
                 uploader: getCurrentUploaderName(),
-                userId: user.id
+                userId: user.id,
+                mediaType: file.type.startsWith('video/') ? 'video' : 'image'
             });
 
             form.reset();
@@ -968,10 +1079,17 @@ renderLeaderGrid();
             if (countEl) countEl.textContent = String(updatedItems.length);
             await renderHomepageLagerGallery();
             await renderLagerPage();
-            setStatus('Bild erfolgreich hochgeladen und für Download verfügbar.', 'success', statusEl);
+            setStatus('Bild oder Video erfolgreich hochgeladen und für alle Besucher verfügbar.', 'success', statusEl);
         } catch (error) {
             console.error('Fehler beim Upload:', error);
-            setStatus('Fehler beim Hochladen: ' + error.message, 'error', statusEl);
+            const missingTable = /lager_uploads|schema cache/i.test(error.message || '');
+            setStatus(
+                missingTable
+                    ? 'Die Datenbank-Tabelle für Lagerbilder fehlt noch. Führe zuerst die Supabase-Migration aus.'
+                    : 'Fehler beim Hochladen: ' + error.message,
+                'error',
+                statusEl
+            );
         }
     });
 
@@ -1001,14 +1119,15 @@ renderLeaderGrid();
                 }
 
                 setStatus(`Alte Bilder werden übernommen (${index + 1} von ${legacyItems.length})...`, '', statusEl);
-                await storeLagerImage({
+                await storeLagerMedia({
                     file: dataUrlToBlob(item.dataUrl),
                     title: item.title || item.filename || 'Lagerbild',
                     section: item.section || 'Weitere Lagerbilder',
                     filename: item.filename || 'lagerbild',
                     uploader: item.uploader || getCurrentUploaderName(),
                     userId: user.id,
-                    legacyId
+                    legacyId,
+                    mediaType: 'image'
                 });
                 migratedCount += 1;
             }

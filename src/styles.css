@@ -2335,6 +2335,21 @@ h2 {
     background: var(--color-primary-soft);
 }
 
+.lager-photo-link-inner {
+    display: block;
+}
+
+.lager-video,
+.homepage-lager-video {
+    width: 100%;
+    background: #06172a;
+}
+
+.lager-video {
+    height: 245px;
+    object-fit: contain;
+}
+
 .lager-photo {
     width: 100%;
     height: 245px;
@@ -2415,6 +2430,89 @@ h2 {
     color: var(--color-primary-dark) !important;
     font-size: 0.75rem;
     font-weight: 800;
+}
+
+/* ---------- Große Medienansicht ---------- */
+
+body.lager-modal-open {
+    overflow: hidden;
+}
+
+.lager-media-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: rgba(3, 18, 35, 0.92);
+    backdrop-filter: blur(10px);
+}
+
+.lager-media-modal.is-open {
+    display: flex;
+    flex-direction: column;
+}
+
+.lager-media-modal-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(1100px, 100%);
+    height: min(78vh, 760px);
+}
+
+.lager-media-modal-image {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 0.75rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.lager-media-modal-video {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0.75rem;
+    background: #000;
+}
+
+.lager-media-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1001;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    background: rgba(7, 34, 58, 0.92);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.lager-media-caption {
+    max-width: min(1100px, 100%);
+    margin: 0.75rem 0 0;
+    color: #fff;
+    text-align: center;
+    font-weight: 700;
+}
+
+.lager-photo-link {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: zoom-in;
+    text-align: left;
 }
 
 @media (max-width: 560px) {

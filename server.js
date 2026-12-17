@@ -11,10 +11,12 @@ const SRC_DIR = path.join(__dirname, 'src');
 const ROOT_DIR = __dirname;
 const LOGINS_DIR = path.join(ROOT_DIR, 'logins');
 const PICTURES_DIR = path.join(ROOT_DIR, 'pictures');
+const LAGER_MEDIA_DIR = path.join(ROOT_DIR, 'Bilder');
 const EVENTS_FILE = path.join(SRC_DIR, 'events.json');
 const USERS_FILE = path.join(LOGINS_DIR, 'users.json');
 
 fs.mkdirSync(PICTURES_DIR, { recursive: true });
+fs.mkdirSync(LAGER_MEDIA_DIR, { recursive: true });
 
 function isPastEventDate(dateString) {
   if (!dateString || typeof dateString !== 'string') return false;
@@ -30,6 +32,54 @@ function prunePastEvents(events) {
     if (!item || typeof item !== 'object') return false;
     return !(item.date && isPastEventDate(item.date));
   });
+}
+
+function formatMediaTitle(fileName) {
+  return path.basename(fileName, path.extname(fileName))
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function listLagerMedia(directory, relativeDirectory = '') {
+  const allowedExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp4', '.webm', '.mov', '.m4v']);
+  const media = [];
+
+  if (!fs.existsSync(directory)) return media;
+
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+
+    const absolutePath = path.join(directory, entry.name);
+    const relativePath = path.join(relativeDirectory, entry.name);
+
+    if (entry.isDirectory()) {
+      media.push(...listLagerMedia(absolutePath, relativePath));
+      continue;
+    }
+
+    const extension = path.extname(entry.name).toLowerCase();
+    if (!allowedExtensions.has(extension)) continue;
+
+    const parts = relativePath.split(path.sep).filter(Boolean);
+    const section = parts.length > 1
+      ? parts[0].replace(/[_-]+/g, ' ').trim()
+      : 'Weitere Lagerbilder';
+
+    const stat = fs.statSync(absolutePath);
+    media.push({
+      id: `folder-${relativePath}`,
+      title: formatMediaTitle(entry.name),
+      section,
+      filename: entry.name,
+      uploader: 'JuBla Villmergen',
+      media_type: extension === '.mp4' || extension === '.webm' || extension === '.mov' || extension === '.m4v' ? 'video' : 'image',
+      uploaded_at: stat.mtime.toISOString(),
+      media_url: `/Bilder/${parts.map(encodeURIComponent).join('/')}`
+    });
+  }
+
+  return media;
 }
 
 function sanitizeFileName(value) {
@@ -64,7 +114,18 @@ function getLeaderPicturePath(username, pictureData) {
 app.use(express.static(SRC_DIR));
 app.use('/logins', express.static(LOGINS_DIR));
 app.use('/pictures', express.static(PICTURES_DIR));
+app.use('/Bilder', express.static(LAGER_MEDIA_DIR));
 app.use(bodyParser.json({ limit: '50mb' }));
+
+app.get('/lager-media', (req, res) => {
+  try {
+    const media = listLagerMedia(LAGER_MEDIA_DIR);
+    media.sort((a, b) => new Date(b.uploaded_at) - new Date(a.uploaded_at));
+    res.json(media);
+  } catch (error) {
+    res.status(500).json({ error: 'Medienordner konnte nicht gelesen werden.' });
+  }
+});
 
 app.get('/events', (req, res) => {
   fs.readFile(EVENTS_FILE, 'utf8', (err, data) => {
