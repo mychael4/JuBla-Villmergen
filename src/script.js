@@ -147,7 +147,7 @@ function getLeaderInitials(name) {
     return parts.slice(0, 2).map(part => part[0].toUpperCase()).join('');
 }
 
-const hiddenLeaderNames = new Set(['Max Oeschger']);
+const hiddenLeaderNames = new Set(['']);
 
 async function loadLeaders() {
     try {

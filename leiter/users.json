@@ -23,6 +23,7 @@
     "role": "Schaar-Leiterin",
     "ämtli": ""
   },
+
   {
     "username": "Fabio Kalt",
     "telephone": "077 479 79 16",
@@ -48,14 +49,6 @@
     "ämtli": "Mat. Chef"
   },
   {
-    "username": "Max Oeschger",
-    "telephone": "+41 076 469 69 79",
-    "picture": "pictures/Max.jpg",
-    "email": "maxoeschger@bluewin.ch",
-    "role": "Leiter",
-    "ämtli": ""
-  },
-  {
     "username": "Melanie Häfeli",
     "telephone": "+41 76 799 06 19",
     "picture": "pictures/Melanie.jpg",
@@ -77,6 +70,14 @@
     "picture": "pictures/Alicija.jpg",
     "email": "",
     "role": "Leiterin",
+    "ämtli": ""
+  },
+  {
+    "username": "Max Oeschger",
+    "telephone": "+41 076 469 69 79",
+    "picture": "pictures/Max.jpg",
+    "email": "maxoeschger@bluewin.ch",
+    "role": "Leiter",
     "ämtli": ""
   },
   {
