@@ -343,6 +343,16 @@ function getLagerUploads() {
     }
 }
 
+function getLagerMediaType(item) {
+    if (item.media_type === 'video') return 'video';
+
+    const videoExtensions = /\.(mp4|webm|mov|m4v)(?:[?#].*)?$/i;
+    const paths = [item.filename, item.storage_path, item.media_url, item.dataUrl];
+    return paths.some(value => typeof value === 'string' && videoExtensions.test(value))
+        ? 'video'
+        : 'image';
+}
+
 async function loadLagerUploads() {
     let uploadedMedia = [];
 
@@ -357,6 +367,7 @@ async function loadLagerUploads() {
         const bucket = supabaseClient.storage.from('lagerbilder');
         uploadedMedia = (data || []).map(item => ({
             ...item,
+            media_type: getLagerMediaType(item),
             dataUrl: bucket.getPublicUrl(item.storage_path).data.publicUrl,
             downloadUrl: bucket.getPublicUrl(item.storage_path, { download: item.filename || true }).data.publicUrl,
             uploadedAt: new Date(item.uploaded_at).getTime()
@@ -389,6 +400,7 @@ async function loadLagerUploads() {
 
     folderMedia = (folderMedia || []).map(item => ({
         ...item,
+        media_type: getLagerMediaType(item),
         dataUrl: item.media_url,
         downloadUrl: item.media_url,
         uploadedAt: new Date(item.uploaded_at).getTime()
@@ -629,9 +641,11 @@ async function renderLagerPage() {
 
                 const mediaWrap = document.createElement('div');
                 mediaWrap.className = 'lager-photo-link';
-                mediaWrap.setAttribute('role', 'button');
-                mediaWrap.setAttribute('tabindex', '0');
-                mediaWrap.setAttribute('aria-label', `${item.media_type === 'video' ? 'Video' : 'Bild'} vergrössern: ${item.title || item.filename || 'Lagermedium'}`);
+                if (item.media_type !== 'video') {
+                    mediaWrap.setAttribute('role', 'button');
+                    mediaWrap.setAttribute('tabindex', '0');
+                    mediaWrap.setAttribute('aria-label', `Bild vergrössern: ${item.title || item.filename || 'Lagerbild'}`);
+                }
 
                 let media;
                 if (item.media_type === 'video') {
@@ -649,13 +663,15 @@ async function renderLagerPage() {
                 }
 
                 mediaWrap.appendChild(media);
-                mediaWrap.addEventListener('click', () => showLagerMediaModal(item));
-                mediaWrap.addEventListener('keydown', event => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        showLagerMediaModal(item);
-                    }
-                });
+                if (item.media_type !== 'video') {
+                    mediaWrap.addEventListener('click', () => showLagerMediaModal(item));
+                    mediaWrap.addEventListener('keydown', event => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            showLagerMediaModal(item);
+                        }
+                    });
+                }
 
                 const details = document.createElement('div');
                 details.className = 'lager-photo-details';
