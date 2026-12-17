@@ -1156,6 +1156,7 @@ h2 {
     .form-group input[type="tel"],
     .form-group input[type="password"],
     .field-group input,
+    .field-group select,
     #new-event-form input {
         font-size: 16px;
     }
@@ -2226,5 +2227,227 @@ h2 {
 
     .admin-user-actions {
         justify-content: flex-start;
+    }
+}
+
+/* ---------- Lagerbilder ---------- */
+
+.lager-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 85% 4%, rgba(255, 183, 3, 0.12), transparent 28rem),
+        var(--color-background);
+}
+
+.lager-shell {
+    width: min(1120px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) 0 5rem;
+}
+
+.lager-intro {
+    max-width: 760px;
+    margin: 0 auto clamp(2rem, 5vw, 3.5rem);
+    text-align: center;
+}
+
+.lager-intro .eyebrow {
+    margin-bottom: 0.75rem;
+}
+
+.lager-intro h1 {
+    margin: 0 0 0.8rem;
+    color: var(--color-primary-dark);
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 5vw, 3.8rem);
+    line-height: 1.08;
+}
+
+.lager-intro > p:last-child {
+    max-width: 620px;
+    margin: 0 auto;
+    color: var(--color-muted);
+    font-size: clamp(1rem, 1.7vw, 1.15rem);
+    line-height: 1.7;
+}
+
+.lager-gallery {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+}
+
+.lager-gallery-section {
+    min-width: 0;
+}
+
+.lager-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(11, 94, 215, 0.15);
+}
+
+.lager-section-heading h2 {
+    margin: 0;
+    color: var(--color-primary-dark);
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.lager-section-count {
+    flex: 0 0 auto;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid rgba(11, 94, 215, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.lager-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+    gap: 1.15rem;
+}
+
+.lager-photo-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(11, 94, 215, 0.1);
+    border-radius: 1.15rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.lager-photo-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+}
+
+.lager-photo-link {
+    display: block;
+    overflow: hidden;
+    background: var(--color-primary-soft);
+}
+
+.lager-photo {
+    width: 100%;
+    height: 245px;
+    object-fit: cover;
+    transition: transform 0.35s var(--ease);
+}
+
+.lager-photo-card:hover .lager-photo {
+    transform: scale(1.035);
+}
+
+.lager-photo-details {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1rem 1.05rem 1.1rem;
+}
+
+.lager-photo-details h3 {
+    overflow-wrap: anywhere;
+    margin: 0;
+    color: var(--color-primary-dark);
+    font-size: 1.05rem;
+}
+
+.lager-photo-uploader {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.84rem;
+}
+
+.lager-download {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.15rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.lager-download:hover,
+.lager-download:focus-visible {
+    transform: translateY(-1px);
+    background: var(--color-primary-dark);
+}
+
+.lager-upload-hint {
+    margin: 0.85rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.lager-upload-button {
+    width: 100%;
+}
+
+.lager-form .secondary-action {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.homepage-lager-section {
+    width: fit-content;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark) !important;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+@media (max-width: 560px) {
+    .lager-shell {
+        width: min(100% - 1.25rem, 1120px);
+    }
+
+    .lager-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+    }
+
+    .lager-photo {
+        height: 170px;
+    }
+
+    .lager-photo-details {
+        padding: 0.8rem;
+    }
+
+    .lager-download {
+        width: 100%;
+        padding-inline: 0.5rem;
+        font-size: 0.78rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .lager-photo-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lager-photo {
+        height: 230px;
     }
 }

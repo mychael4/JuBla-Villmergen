@@ -17,12 +17,12 @@
     <meta name="twitter:image" content="https://jubla-villmergen.ch/Assets/JuBla%20Villmergen%20Logo.png">
     <title>Dashboard</title>
     <link rel="icon" type="image/png" href="../Assets/JuBla Villmergen Logo.png">
-    <link rel="stylesheet" href="styles.css?v=2026-12-08-4">
+    <link rel="stylesheet" href="styles.css?v=2026-12-17-1">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase.js" defer></script>
     <script src="dashboard.js" defer></script>
-    <script src="script.js?v=2026-12-08-5" defer></script>
+    <script src="script.js?v=2026-12-17-1" defer></script>
 </head>
 
 
@@ -42,6 +42,7 @@
                         <li><a href="index.html#informationen">Über uns</a></li>
                         <li><a href="index.html#gruppenstunden">Gruppen</a></li>
                         <li><a href="UnsereLeiter.html">Unsere Leiter</a></li>
+                        <li><a href="Lager.html">Lagerbilder</a></li>
                     </ul>
                 </li>
                 <li class="nav-item">
@@ -123,7 +124,7 @@
             <article class="stat-card">
                 <span class="stat-label">Lagerbilder</span>
                 <strong id="lager-count">0</strong>
-                <small>Im lokalen Speicher</small>
+                <small>Online gespeicherte Bilder</small>
             </article>
         </section>
 
@@ -170,12 +171,27 @@
                     </div>
 
                     <div class="field-group">
+                        <label for="lager-section">Rubrik</label>
+                        <select id="lager-section" name="section" required>
+                            <option value="" selected disabled>Rubrik auswählen</option>
+                            <option value="__new__">+ Neue Rubrik erstellen</option>
+                        </select>
+                    </div>
+
+                    <div id="lager-new-section-group" class="field-group hidden">
+                        <label for="lager-new-section">Name der neuen Rubrik</label>
+                        <input id="lager-new-section" name="new-section" placeholder="z. B. Lager 2026" maxlength="60" />
+                    </div>
+
+                    <div class="field-group">
                         <label for="lager-file">Bild auswählen</label>
                         <input id="lager-file" name="file" type="file" accept="image/*" required />
                     </div>
 
-                    <button type="submit" class="primary-btn">Hochladen</button>
+                    <button type="submit" class="primary-btn lager-upload-button">Bild hochladen</button>
+                    <button id="lager-migrate-local" class="secondary-action hidden" type="button"></button>
                 </form>
+                <p class="lager-upload-hint">Bilder und Rubriken werden für alle Website-Besucher veröffentlicht.</p>
                 <p id="lager-upload-status" class="status-message" aria-live="polite"></p>
             </aside>
         </section>
