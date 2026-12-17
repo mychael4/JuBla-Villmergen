@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -88,7 +90,7 @@ jobs:
                       'filename': path.name,
                       'uploader': 'JuBla Villmergen',
                       'media_type': 'video' if path.suffix.lower() in videos else 'image',
-                      'uploaded_at': path.stat().st_mtime,
+                      'uploaded_at': int(path.stat().st_mtime * 1000),
                       'media_url': f'../{encoded}'
                   })
 

@@ -1,0 +1,4 @@
+Bilder/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+Bilder/**/*.webm filter=lfs diff=lfs merge=lfs -text
+Bilder/**/*.mov filter=lfs diff=lfs merge=lfs -text
+Bilder/**/*.m4v filter=lfs diff=lfs merge=lfs -text
