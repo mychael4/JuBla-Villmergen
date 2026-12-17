@@ -366,11 +366,25 @@ async function loadLagerUploads() {
     }
 
     let folderMedia = [];
-    try {
-        const response = await fetch('/lager-media');
-        if (response.ok) folderMedia = await response.json();
-    } catch (error) {
-        console.warn('Lokaler Bilderordner ist nicht erreichbar:', error.message);
+    for (const manifestUrl of ['../lager-media.json', '/lager-media.json']) {
+        try {
+            const manifestResponse = await fetch(manifestUrl, { cache: 'no-store' });
+            if (manifestResponse.ok) {
+                folderMedia = await manifestResponse.json();
+                break;
+            }
+        } catch (error) {
+            console.warn(`Lokales Medienmanifest ${manifestUrl} ist nicht erreichbar:`, error.message);
+        }
+    }
+
+    if (!folderMedia.length) {
+        try {
+            const response = await fetch('/lager-media');
+            if (response.ok) folderMedia = await response.json();
+        } catch (error) {
+            console.warn('Lokaler Bilderordner ist nicht erreichbar:', error.message);
+        }
     }
 
     folderMedia = (folderMedia || []).map(item => ({
